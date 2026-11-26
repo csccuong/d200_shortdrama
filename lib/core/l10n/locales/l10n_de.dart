@@ -268,6 +268,10 @@ const LanguagePack deLanguagePack = LanguagePack(
         '1. Dienstnutzung\nDiese App streamt lizenzierte Kurz-Drama-Serien mit synchronisierten mehrsprachigen Untertiteln.\n\n2. Konto & VIP-Pass\nVIP-Vorteile und Münzguthaben sind mit deiner Konto-ID verknüpft, um alle Folgen freizuschalten.\n\n3. Urheberrecht\nAlle Videos, Poster und Untertitel sind ausschließlich für den persönlichen Gebrauch bestimmt.',
     'privacy_content':
         '1. Erhobene Daten\nWir speichern lediglich deine Gast-ID, gespeicherte Dramen, deinen Wiedergabeverlauf und die Spracheinstellung.\n\n2. Verwendungszweck\nDeine Einstellungen dienen ausschließlich der Synchronisierung von Wiedergabe, Untertiteln (.srt) und VIP-Status.\n\n3. Datenschutz\nWir schützen deine Daten zuverlässig und geben keine persönlichen Informationen an Dritte weiter.',
+    'no_internet_title': 'Keine Internetverbindung',
+    'no_internet_desc':
+        'Zum Streamen der Dramen ist eine Internetverbindung erforderlich. Bitte aktiviere WLAN oder mobile Daten und versuche es erneut.',
+    'no_internet_checking': 'Verbindung wird geprüft...',
   },
   tags: {
     'Romance': 'Romantik',

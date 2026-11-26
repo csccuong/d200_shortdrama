@@ -264,6 +264,10 @@ const LanguagePack itLanguagePack = LanguagePack(
         '1. Utilizzo del servizio\nQuesta applicazione trasmette serie di short drama con licenza e sottotitoli multilingue sincronizzati.\n\n2. Account e Pass VIP\nI vantaggi VIP e il saldo monete sono collegati al tuo ID account per sbloccare gli episodi e guardare senza pubblicità.\n\n3. Proprietà intellettuale\nTutti i video, le locandine e i file di sottotitoli sono destinati esclusivamente allo streaming personale e non possono essere ridistribuiti.',
     'privacy_content':
         '1. Dati raccolti\nMemorizziamo solo il tuo ID ospite, la lista dei drama salvati, l\'avanzamento degli episodi e le preferenze di lingua.\n\n2. Utilizzo dei dati\nLe tue preferenze vengono utilizzate esclusivamente per sincronizzare cronologia, sottotitoli (.srt) e stato VIP.\n\n3. Protezione dei dati\nProteggiamo i tuoi dati con misure di sicurezza standard del settore e non vendiamo mai informazioni personali a terzi.',
+    'no_internet_title': 'Nessuna connessione Internet',
+    'no_internet_desc':
+        'È necessaria una connessione Internet per guardare i drama. Attiva il Wi-Fi o i dati mobili e riprova.',
+    'no_internet_checking': 'Verifica della connessione...',
   },
   tags: {
     'Romance': 'Romantico',

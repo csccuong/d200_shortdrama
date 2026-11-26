@@ -12,6 +12,7 @@ import 'core/utils/screen_utils.dart';
 import 'firebase_options.dart';
 import 'fo/splash/splash_activity.dart';
 import 'services/firebase_remote_config_service.dart';
+import 'widgets/no_internet_gate.dart';
 
 const String env = Environment.dev;
 
@@ -82,6 +83,10 @@ class DramaApp extends StatelessWidget {
               title: 'Dramota: Short & Dramas Reel',
               debugShowCheckedModeBanner: false,
               theme: AppTheme.darkTheme,
+              builder: (context, navigatorChild) => NoInternetGate(
+                navigatorKey: navService.navigatorKey,
+                child: navigatorChild ?? const SizedBox.shrink(),
+              ),
               home: child,
             ),
           );

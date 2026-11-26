@@ -34,8 +34,12 @@ class InlineMoreText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final defaultTextStyle = DefaultTextStyle.of(context);
+    final resolvedStyle = defaultTextStyle.style.merge(style);
+    final resolvedActionStyle = defaultTextStyle.style.merge(actionStyle);
     final textScaler = MediaQuery.textScalerOf(context);
     final textDirection = Directionality.of(context);
+    final locale = Localizations.maybeLocaleOf(context);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -45,28 +49,36 @@ class InlineMoreText extends StatelessWidget {
             text,
             maxLines: maxLines,
             overflow: TextOverflow.ellipsis,
-            style: style,
+            style: resolvedStyle,
           );
         }
 
         final fullPainter = TextPainter(
-          text: TextSpan(text: text, style: style),
+          text: TextSpan(text: text, style: resolvedStyle),
           maxLines: maxLines,
           textDirection: textDirection,
           textScaler: textScaler,
+          locale: locale,
+          textWidthBasis: defaultTextStyle.textWidthBasis,
+          textHeightBehavior: defaultTextStyle.textHeightBehavior,
         )..layout(maxWidth: maxW);
 
         if (!fullPainter.didExceedMaxLines) {
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
-            child: Text(text, style: style),
+            child: Text(text, style: resolvedStyle),
           );
         }
+
+        // Leave a 1px subpixel margin so RenderParagraph never wraps the final
+        // suffix onto an extra line compared to TextPainter measurement.
+        final layoutW = (maxW - 1.0).clamp(1.0, maxW);
 
         var lo = 0;
         var hi = text.length;
         var best = 0;
+        var fitsWithSuffix = false;
         while (lo <= hi) {
           final mid = (lo + hi) >> 1;
           final safeMid = _safeCutIndex(text, mid);
@@ -74,17 +86,21 @@ class InlineMoreText extends StatelessWidget {
           final testPainter = TextPainter(
             text: TextSpan(
               children: [
-                TextSpan(text: candidate, style: style),
-                TextSpan(text: moreSuffix, style: actionStyle),
+                TextSpan(text: candidate, style: resolvedStyle),
+                TextSpan(text: moreSuffix, style: resolvedActionStyle),
               ],
             ),
             maxLines: maxLines,
             textDirection: textDirection,
             textScaler: textScaler,
-          )..layout(maxWidth: maxW);
+            locale: locale,
+            textWidthBasis: defaultTextStyle.textWidthBasis,
+            textHeightBehavior: defaultTextStyle.textHeightBehavior,
+          )..layout(maxWidth: layoutW);
 
           if (!testPainter.didExceedMaxLines) {
             best = safeMid;
+            fitsWithSuffix = true;
             lo = mid + 1;
           } else {
             hi = mid - 1;
@@ -98,12 +114,18 @@ class InlineMoreText extends StatelessWidget {
           child: Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: clipped, style: style),
-                TextSpan(text: moreSuffix, style: actionStyle),
+                TextSpan(text: clipped, style: resolvedStyle),
+                TextSpan(text: moreSuffix, style: resolvedActionStyle),
               ],
             ),
             maxLines: maxLines,
-            overflow: TextOverflow.ellipsis,
+            locale: locale,
+            textScaler: textScaler,
+            textWidthBasis: defaultTextStyle.textWidthBasis,
+            textHeightBehavior: defaultTextStyle.textHeightBehavior,
+            overflow: fitsWithSuffix
+                ? TextOverflow.clip
+                : TextOverflow.ellipsis,
           ),
         );
       },

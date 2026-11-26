@@ -267,6 +267,10 @@ const LanguagePack ptLanguagePack = LanguagePack(
         '1. Uso do Serviço\nEste aplicativo transmite séries de dramas curtos com legendas sincronizadas em vários idiomas.\n\n2. Conta e Passe VIP\nOs benefícios VIP e o saldo de moedas são vinculados ao seu ID para desbloquear todos os episódios.\n\n3. Direitos Autorais\nTodos os vídeos, pôsteres e legendas destinam-se apenas ao uso pessoal, sendo proibida a redistribuição.',
     'privacy_content':
         '1. Dados Coletados\nArmazenamos apenas seu Guest ID, dramas salvos na Minha Lista, histórico de reprodução e idioma.\n\n2. Finalidade\nSeus dados são usados estritamente para sincronizar seu progresso, legendas (.srt) e assinatura VIP.\n\n3. Proteção de Dados\nProtegemos suas informações e nunca vendemos ou compartilhamos dados pessoais com terceiros.',
+    'no_internet_title': 'Sem conexão com a Internet',
+    'no_internet_desc':
+        'É necessária uma conexão com a Internet para assistir aos dramas. Ative o Wi-Fi ou os dados móveis e tente novamente.',
+    'no_internet_checking': 'Verificando conexão...',
   },
   tags: {
     'Romance': 'Romance',

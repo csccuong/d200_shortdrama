@@ -263,6 +263,10 @@ const LanguagePack idLanguagePack = LanguagePack(
         '1. Penggunaan Layanan\nAplikasi ini menayangkan serial drama pendek berlisensi dengan subtitle multibahasa yang tersinkronisasi.\n\n2. Akun & VIP Pass\nManfaat VIP dan saldo Koin terhubung ke ID akun Anda untuk membuka episode dan menonton bebas iklan.\n\n3. Hak Kekayaan Intelektual\nSemua video, poster, dan file subtitle hanya untuk streaming pribadi dan dilarang disebarluaskan.',
     'privacy_content':
         '1. Data yang Kami Kumpulkan\nKami hanya menyimpan ID Tamu, daftar drama tersimpan, progres pemutaran episode, dan preferensi bahasa Anda.\n\n2. Cara Kami Menggunakan Data\nPreferensi Anda digunakan hanya untuk menyinkronkan riwayat tontonan, trek subtitle (.srt), dan status keanggotaan VIP.\n\n3. Perlindungan Data\nKami melindungi data Anda dengan keamanan standar industri dan tidak pernah menjual informasi pribadi ke pihak ketiga.',
+    'no_internet_title': 'Tidak Ada Koneksi Internet',
+    'no_internet_desc':
+        'Koneksi internet diperlukan untuk menonton drama. Silakan aktifkan Wi-Fi atau data seluler lalu coba lagi.',
+    'no_internet_checking': 'Memeriksa koneksi...',
   },
   tags: {
     'Romance': 'Romansa',

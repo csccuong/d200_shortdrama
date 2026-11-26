@@ -269,6 +269,10 @@ const LanguagePack viLanguagePack = LanguagePack(
         '1. Sử dụng dịch vụ\nỨng dụng cung cấp nội dung phim ngắn giải trí có bản quyền kèm phụ đề đa ngôn ngữ đồng bộ.\n\n2. Tài khoản & Gói VIP\nQuyền lợi VIP và số dư Xu được gắn liền với ID thiết bị/tài khoản của bạn để mở khóa toàn bộ tập phim.\n\n3. Bản quyền nội dung\nMọi video, poster và phụ đề trong ứng dụng chỉ phục vụ nhu cầu xem cá nhân, nghiêm cấm sao chép hoặc phát tán trái phép.',
     'privacy_content':
         '1. Dữ liệu thu thập\nChúng tôi chỉ lưu trữ định danh tài khoản khách (Guest ID), danh sách phim yêu thích, lịch sử tập đang xem và tùy chọn ngôn ngữ của bạn.\n\n2. Mục đích sử dụng\nDữ liệu được dùng duy nhất để đồng bộ tiến trình xem phim, phụ đề (.srt) và quyền lợi hội viên VIP.\n\n3. Bảo mật thông tin\nChúng tôi cam kết bảo vệ dữ liệu người dùng và không chia sẻ thông tin cá nhân cho bên thứ ba.',
+    'no_internet_title': 'Không có kết nối mạng',
+    'no_internet_desc':
+        'Ứng dụng yêu cầu kết nối Internet để xem phim. Vui lòng bật Wi-Fi hoặc dữ liệu di động và thử lại.',
+    'no_internet_checking': 'Đang kiểm tra...',
   },
   tags: {
     'Romance': 'Ngôn tình',

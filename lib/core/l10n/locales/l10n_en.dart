@@ -263,6 +263,10 @@ const LanguagePack enLanguagePack = LanguagePack(
         '1. Service Usage\nThis application streams licensed short-form drama series with synchronized multi-language subtitles.\n\n2. Account & VIP Pass\nVIP benefits and Coin balances are linked to your account ID for unlocking episodes and ad-free viewing.\n\n3. Intellectual Property\nAll videos, posters, and subtitle files are provided solely for personal streaming and may not be redistributed.',
     'privacy_content':
         '1. Data We Collect\nWe only store your Guest ID, saved watchlist dramas, episode playback progress, and language preferences.\n\n2. How We Use Data\nYour preferences are used strictly to synchronize playback history, subtitle tracks (.srt), and VIP membership status.\n\n3. Data Protection\nWe protect your data with industry-standard security and never sell personal information to third parties.',
+    'no_internet_title': 'No Internet Connection',
+    'no_internet_desc':
+        'An internet connection is required to stream dramas. Please enable Wi-Fi or mobile data and try again.',
+    'no_internet_checking': 'Checking connection...',
   },
   tags: {
     'Romance': 'Romance',

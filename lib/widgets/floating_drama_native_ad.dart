@@ -149,6 +149,13 @@ class _FloatingDramaNativeAdState extends ConsumerState<FloatingDramaNativeAd> {
       }
     };
 
+    final originalClicked = ad.onAdClicked;
+    ad.onAdClicked = (adNetwork, adUnitType, data) {
+      // Suppress App Open Ad when returning from Play Store / browser after clicking native_pip.
+      EasyAds.instance.appLifecycleReactor?.setIsExcludeScreen(true);
+      originalClicked?.call(adNetwork, adUnitType, data);
+    };
+
     final originalFailed = ad.onAdFailedToLoad;
     ad.onAdFailedToLoad = (adNetwork, adUnitType, data, errorMessage) {
       originalFailed?.call(adNetwork, adUnitType, data, errorMessage);

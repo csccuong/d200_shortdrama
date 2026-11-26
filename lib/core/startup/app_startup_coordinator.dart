@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -163,6 +164,18 @@ class AppStartupCoordinator {
         compiledDefaultApiUrl: 'https://api.dramota.com',
       );
       final fetchedBootstrap = await rcService.fetchAndDecryptBootstrap();
+      if (kDebugMode) {
+        final secretPreview = defaultAppNativeSecret.length > 10
+            ? '${defaultAppNativeSecret.substring(0, 10)}...'
+            : defaultAppNativeSecret;
+        debugPrint(
+          '[DramaStartup] Bootstrap: appCode=${fetchedBootstrap.appCode}, '
+          'package=${pkgInfo.packageName}, '
+          'version=${pkgInfo.version}+${pkgInfo.buildNumber}, '
+          'primaryApiUrl=${fetchedBootstrap.primaryApiUrl}, '
+          'secret=$secretPreview',
+        );
+      }
       if (fetchedBootstrap.isMaintenance) {
         throw StateError(fetchedBootstrap.maintenanceMessage);
       }

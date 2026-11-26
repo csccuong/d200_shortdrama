@@ -16,6 +16,7 @@ import '../../providers/app_providers.dart';
 import '../../screens/main_shell/main_shell_screen.dart';
 import '../../services/api/event_tracker_service.dart';
 import '../../services/firebase_remote_config_service.dart';
+import '../../services/network_connectivity_service.dart';
 import '../../services/shared_preference_service.dart';
 import '../language/language_activity.dart';
 
@@ -25,6 +26,7 @@ class SplashController extends ChangeNotifier {
   int _value = 0;
   bool _isDisposed = false;
   bool isNoFirstOpenApp = false;
+  bool _hasSavedLanguage = false;
 
   /// Tracks whether the API session was successfully initialized.
   bool _apiInitialized = false;
@@ -50,6 +52,7 @@ class SplashController extends ChangeNotifier {
     await SharedPreferenceService.initFirstAppOpenTimeIfNeeded();
 
     final savedLang = await SharedPreferenceService.getSavedLanguageCodeOrNull();
+    _hasSavedLanguage = savedLang != null && savedLang.isNotEmpty;
     if (savedLang != null && !_isDisposed) {
       AppConstants.selectedLanguageCode = savedLang;
       ref.read(localeProvider.notifier).setAppLanguage(savedLang);
@@ -97,6 +100,42 @@ class SplashController extends ChangeNotifier {
       return;
     }
 
+    final blocked = await _attemptSessionInit(context, ref);
+    if (blocked || !context.mounted || _isDisposed) return;
+
+    // Require an active internet connection before leaving Splash.
+    if (!_apiInitialized) {
+      final online = await NetworkConnectivityService.instance.checkNow();
+      if (!online) {
+        await NetworkConnectivityService.instance.waitUntilOnline();
+        if (!context.mounted || _isDisposed) return;
+        final retryBlocked = await _attemptSessionInit(context, ref);
+        if (retryBlocked || !context.mounted || _isDisposed) return;
+      }
+    }
+
+    if (!NetworkConnectivityService.instance.isOnline.value) {
+      await NetworkConnectivityService.instance.waitUntilOnline();
+      if (!context.mounted || _isDisposed) return;
+    }
+
+    // Proceed with existing navigation flow
+    if (context.mounted && !_isDisposed && !AppConstants.isFlutterTest) {
+      await FirebaseRemoteConfigService.waitForInitialFetch(
+        timeout: const Duration(seconds: 2),
+      );
+    }
+    if (context.mounted && !_isDisposed) {
+      _showSplashAdThenNavigate(context, onFinished: onFinished);
+    }
+  }
+
+  /// Attempts `/v1/app/init` and handles maintenance/force-update gates.
+  /// Returns `true` when navigation must stay blocked on Splash.
+  Future<bool> _attemptSessionInit(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     try {
       final sessionState = await ref
           .read(sessionProvider.notifier)
@@ -122,7 +161,7 @@ class SplashController extends ChangeNotifier {
           _forceUpdateUrl = initData.versionGate.storeUrl;
           if (context.mounted && !_isDisposed) {
             _showForceUpdateDialog(context);
-            return;
+            return true;
           }
         }
 
@@ -140,57 +179,56 @@ class SplashController extends ChangeNotifier {
       _maintenanceMessage = e.message;
       if (context.mounted && !_isDisposed) {
         _showMaintenanceScreen(context);
-        return;
+        return true;
       }
     } catch (e) {
-      // Network error or other failure — gracefully fallback to offline mode
-      debugPrint('SplashController: API init failed, continuing offline: $e');
+      // Network error or other failure — check connectivity before proceeding
+      debugPrint('SplashController: API init failed: $e');
       _apiInitialized = false;
     }
-
-    // Proceed with existing navigation flow
-    if (context.mounted && !_isDisposed && !AppConstants.isFlutterTest) {
-      await FirebaseRemoteConfigService.waitForInitialFetch(
-        timeout: const Duration(seconds: 2),
-      );
-    }
-    if (context.mounted && !_isDisposed) {
-      _showSplashAdThenNavigate(context, onFinished: onFinished);
-    }
+    return false;
   }
 
   /// Doc 02 §2 Step 3: Fire parallel calls that don't block navigation.
   void _prefetchParallel(ProviderContainer container, String lang) {
-    unawaited(
-      Future(() async {
-        try {
-          await container.read(homeProvider.notifier).fetchHome(lang);
-        } catch (e) {
-          debugPrint('SplashController: Home pre-fetch failed (non-fatal): $e');
-        }
-      }),
-    );
+    final shouldPrefetchLocalizedContent =
+        _hasSavedLanguage ||
+        (isNoFirstOpenApp && AppConstants.skipLangOnboardOnReopen);
 
-    unawaited(
-      Future(() async {
-        try {
-          await container.read(feedProvider.notifier).fetchInitialFeed(lang);
-        } catch (e) {
-          debugPrint('SplashController: Feed pre-fetch failed (non-fatal): $e');
-        }
-      }),
-    );
+    if (shouldPrefetchLocalizedContent) {
+      unawaited(
+        Future(() async {
+          try {
+            await container.read(homeProvider.notifier).fetchHome(lang);
+          } catch (e) {
+            debugPrint(
+                'SplashController: Home pre-fetch failed (non-fatal): $e');
+          }
+        }),
+      );
 
-    unawaited(
-      Future(() async {
-        try {
-          await container.read(rewardsProvider.notifier).fetchOverview(lang);
-        } catch (e) {
-          debugPrint(
-              'SplashController: Rewards pre-fetch failed (non-fatal): $e');
-        }
-      }),
-    );
+      unawaited(
+        Future(() async {
+          try {
+            await container.read(feedProvider.notifier).fetchInitialFeed(lang);
+          } catch (e) {
+            debugPrint(
+                'SplashController: Feed pre-fetch failed (non-fatal): $e');
+          }
+        }),
+      );
+
+      unawaited(
+        Future(() async {
+          try {
+            await container.read(rewardsProvider.notifier).fetchOverview(lang);
+          } catch (e) {
+            debugPrint(
+                'SplashController: Rewards pre-fetch failed (non-fatal): $e');
+          }
+        }),
+      );
+    }
 
     unawaited(
       Future(() async {

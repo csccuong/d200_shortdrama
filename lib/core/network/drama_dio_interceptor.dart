@@ -92,6 +92,15 @@ class DramaSecurityDioInterceptor extends Interceptor {
     options.extra['_drama_nonce'] = nonce;
     options.extra['_drama_seed'] = usedSeed;
 
+    if (kDebugMode) {
+      debugPrint(
+        '[DramaAPI] --> ${options.method} ${options.uri}\n'
+        '  Headers: ${jsonEncode(options.headers)}\n'
+        '  Query: ${jsonEncode(options.queryParameters)}\n'
+        '  Body: ${options.data}',
+      );
+    }
+
     handler.next(options);
   }
 
@@ -140,9 +149,17 @@ class DramaSecurityDioInterceptor extends Interceptor {
     final serverMsg = _extractServerMessage(finalErr.response);
     debugPrint(
       '[DramaAPI] HTTP ${status ?? finalErr.type.name} '
-      '${finalErr.requestOptions.method} ${finalErr.requestOptions.uri.path} -> '
+      '${finalErr.requestOptions.method} ${finalErr.requestOptions.uri} -> '
       '${serverMsg ?? finalErr.message}',
     );
+    if (kDebugMode) {
+      debugPrint(
+        '[DramaAPI] <-- Error Details:\n'
+        '  RequestHeaders: ${jsonEncode(finalErr.requestOptions.headers)}\n'
+        '  RequestBody: ${finalErr.requestOptions.data}\n'
+        '  ResponseData: ${finalErr.response?.data}',
+      );
+    }
 
     if (serverMsg != null) {
       return handler.next(

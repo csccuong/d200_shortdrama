@@ -268,6 +268,10 @@ const LanguagePack frLanguagePack = LanguagePack(
         '1. Utilisation du service\nCette application diffuse des séries de dramas courts avec sous-titres multilingues synchronisés.\n\n2. Compte et Pass VIP\nLes avantages VIP et le solde de pièces sont liés à votre identifiant pour débloquer tous les épisodes.\n\n3. Propriété intellectuelle\nToutes les vidéos, affiches et pistes de sous-titres sont réservées à un usage personnel.',
     'privacy_content':
         '1. Données collectées\nNous enregistrons uniquement votre identifiant invité, votre liste de favoris, votre historique et votre langue.\n\n2. Utilisation des données\nCes préférences servent uniquement à synchroniser la lecture, les sous-titres (.srt) et le statut VIP.\n\n3. Protection\nVos données sont sécurisées et ne sont jamais vendues ni partagées avec des tiers.',
+    'no_internet_title': 'Pas de connexion Internet',
+    'no_internet_desc':
+        'Une connexion Internet est requise pour regarder les séries. Veuillez activer le Wi-Fi ou les données mobiles et réessayer.',
+    'no_internet_checking': 'Vérification en cours...',
   },
   tags: {
     'Romance': 'Romance',
