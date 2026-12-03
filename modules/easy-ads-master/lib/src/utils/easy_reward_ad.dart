@@ -48,6 +48,7 @@ class _EasyRewardAdState extends State<EasyRewardAd>
   Timer? _timeoutTimer;
   bool _terminalHandled = false;
   bool _isShowScheduled = false;
+  bool _adShowedReceived = false;
 
   void _completeTerminal({required bool dismissed}) {
     if (_terminalHandled) return;
@@ -59,12 +60,7 @@ class _EasyRewardAdState extends State<EasyRewardAd>
         (_rewardAd?.isAdLoaded != true && _rewardAd?.isAdLoading != true)) {
       EasyAds.instance.disposeCachedRewardAd(_adKey);
     }
-    if (mounted) {
-      final nav = Navigator.of(context);
-      if (nav.canPop()) {
-        nav.pop();
-      }
-    }
+    closeFullscreenAdRoute(context);
     if (dismissed) {
       widget.adDismissed?.call();
     } else {
@@ -77,13 +73,22 @@ class _EasyRewardAdState extends State<EasyRewardAd>
   Future<void> _showAd([
     Duration delay = const Duration(milliseconds: 50),
   ]) {
-    if (_isShowScheduled || _terminalHandled) return Future.value();
+    if (_isShowScheduled || _terminalHandled || _adShowedReceived) {
+      return Future.value();
+    }
     _isShowScheduled = true;
     return Future.delayed(
       delay,
       () {
-        if (!mounted || _terminalHandled) return;
+        _isShowScheduled = false;
+        if (!mounted || _terminalHandled || _adShowedReceived) return;
         if (_appLifecycleState == AppLifecycleState.resumed) {
+          _timeoutTimer?.cancel();
+          _timeoutTimer = Timer(const Duration(seconds: 5), () {
+            if (!_adShowedReceived && !_terminalHandled) {
+              _completeTerminal(dismissed: false);
+            }
+          });
           _rewardAd?.show();
         } else {
           _adFailedToShow = true;
@@ -126,6 +131,7 @@ class _EasyRewardAdState extends State<EasyRewardAd>
             }
             break;
           case AdEventType.adShowed:
+            _adShowedReceived = true;
             _timeoutTimer?.cancel();
             widget.onShowed?.call();
             break;
@@ -137,6 +143,7 @@ class _EasyRewardAdState extends State<EasyRewardAd>
             break;
           case AdEventType.adFailedToShow:
             if (_appLifecycleState != AppLifecycleState.resumed) {
+              _isShowScheduled = false;
               _adFailedToShow = true;
             } else {
               _completeTerminal(dismissed: false);
@@ -165,7 +172,10 @@ class _EasyRewardAdState extends State<EasyRewardAd>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appLifecycleState = state;
-    if (state == AppLifecycleState.resumed && _adFailedToShow) {
+    if (state == AppLifecycleState.resumed &&
+        _adFailedToShow &&
+        !_terminalHandled &&
+        !_adShowedReceived) {
       _adFailedToShow = false;
       _showAd();
     }

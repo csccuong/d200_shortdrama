@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../easy_ad_base.dart' show EasyAdBase;
@@ -110,29 +112,48 @@ class EasyAdmobInterstitialAd extends EasyAdBase {
       return;
     }
 
+    var terminalFired = false;
     ad.fullScreenContentCallback = FullScreenContentCallback(
       onAdShowedFullScreenContent: (InterstitialAd ad) {
         onAdShowed?.call(adNetwork, adUnitType, ad);
       },
       onAdDismissedFullScreenContent: (InterstitialAd ad) {
-        onAdDismissed?.call(adNetwork, adUnitType, ad);
-
-        ad.dispose();
-        // load();
+        if (terminalFired) return;
+        terminalFired = true;
+        try {
+          onAdDismissed?.call(adNetwork, adUnitType, ad);
+        } finally {
+          ad.dispose();
+        }
       },
       onAdFailedToShowFullScreenContent: (InterstitialAd ad, AdError error) {
-        onAdFailedToShow?.call(adNetwork, adUnitType, ad, error.toString());
-
-        ad.dispose();
-        // load();
+        if (terminalFired) return;
+        terminalFired = true;
+        try {
+          onAdFailedToShow?.call(adNetwork, adUnitType, ad, error.toString());
+        } finally {
+          ad.dispose();
+        }
       },
       onAdImpression: (InterstitialAd ad) {
         onLogAdImpression?.call(adNetwork, adUnitType, ad, '', 0.0, adIdName: adIdName);
       },
     );
-    ad.setImmersiveMode(_immersiveModeEnabled);
-    ad.show();
     _interstitialAd = null;
     _isAdLoaded = false;
+    unawaited(
+      Future<void>(() async {
+        await ad.setImmersiveMode(_immersiveModeEnabled);
+        await ad.show();
+      }).catchError((Object error) {
+        if (terminalFired) return;
+        terminalFired = true;
+        try {
+          onAdFailedToShow?.call(adNetwork, adUnitType, ad, error.toString());
+        } finally {
+          ad.dispose();
+        }
+      }),
+    );
   }
 }

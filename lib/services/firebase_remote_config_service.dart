@@ -39,12 +39,14 @@ class FirebaseRemoteConfigService {
 
   static const String time_delay_close_premium = 'time_delay_close_premium';
   static const String show_activity_iap = 'show_activity_iap';
+  static const String show_ad_inspector = 'show_ad_inspector';
 
   static const Duration fetchTimeout = Duration(seconds: 3);
   static const Duration minimumFetchInterval = Duration(seconds: 60);
 
   static const Map<String, Object> _defaults = {
     show_activity_iap: true,
+    show_ad_inspector: false,
     banner_splash: true,
     native_banner: true,
     inter_splash_high: true,
@@ -177,6 +179,7 @@ class FirebaseRemoteConfigService {
       getBoolConfigByKey(inter_splash_high);
   static bool get rewardAllEnabled => getBoolConfigByKey(reward_all);
   static bool get appOpenResumeEnabled => getBoolConfigByKey(appopen_resume);
+  static bool get showAdInspector => getBoolConfigByKey(show_ad_inspector);
 
   /// Placement predicate passed into [EasyAds.adEnabledChecker] so any
   /// Remote-Config-disabled inter, reward, or app-open placement fails fast without

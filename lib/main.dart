@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/app_initializer.dart';
 import 'core/constants/app_constants.dart';
 import 'core/di/injection.dart';
+import 'core/helper/firebase_helper.dart';
 import 'core/router/app_route_observer.dart';
 import 'core/utils/screen_utils.dart';
 import 'firebase_options.dart';
@@ -14,7 +15,7 @@ import 'fo/splash/splash_activity.dart';
 import 'services/firebase_remote_config_service.dart';
 import 'widgets/no_internet_gate.dart';
 
-const String env = Environment.dev;
+const String env = Environment.prod;
 
 Future<void> main() async {
   await runZonedGuarded<Future<void>>(
@@ -23,11 +24,12 @@ Future<void> main() async {
 
       // Prevent uncaught framework/platform errors from crashing the app process.
       FlutterError.onError = (FlutterErrorDetails details) {
-        FlutterError.presentError(details);
         debugPrint('FlutterError: ${details.exceptionAsString()}');
+        unawaited(FirebaseHelper.recordFlutterError(details));
       };
       PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
         debugPrint('PlatformDispatcher error: $error');
+        unawaited(FirebaseHelper.recordError(error, stack, fatal: true));
         return true;
       };
 
@@ -40,7 +42,10 @@ Future<void> main() async {
         await Firebase.initializeApp(
           options: DefaultFirebaseOptions.currentPlatform,
         ).timeout(const Duration(seconds: 5));
-        await FirebaseRemoteConfigService.initFirebaseRemoteConfig();
+        await Future.wait([
+          FirebaseRemoteConfigService.initFirebaseRemoteConfig(),
+          FirebaseHelper.initCrashlytics(),
+        ]);
       } catch (e) {
         debugPrint('Firebase initialization skipped/error: $e');
       }
@@ -53,6 +58,7 @@ Future<void> main() async {
     },
     (Object error, StackTrace stack) {
       debugPrint('Uncaught zone error: $error');
+      unawaited(FirebaseHelper.recordError(error, stack, fatal: true));
     },
   );
 }

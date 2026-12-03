@@ -51,15 +51,25 @@ class _EasyInterstitialAdState extends State<EasyInterstitialAd>
   Timer? _timeoutTimer;
   bool _terminalHandled = false;
   bool _isShowScheduled = false;
+  bool _adShowedReceived = false;
 
   Future<void> _showAd() {
-    if (_isShowScheduled || _terminalHandled) return Future.value();
+    if (_isShowScheduled || _terminalHandled || _adShowedReceived) {
+      return Future.value();
+    }
     _isShowScheduled = true;
     return Future.delayed(
       const Duration(milliseconds: 50),
       () {
-        if (!mounted || _terminalHandled) return;
+        _isShowScheduled = false;
+        if (!mounted || _terminalHandled || _adShowedReceived) return;
         if (_appLifecycleState == AppLifecycleState.resumed) {
+          _timeoutTimer?.cancel();
+          _timeoutTimer = Timer(const Duration(seconds: 5), () {
+            if (!_adShowedReceived && !_terminalHandled) {
+              _completeTerminal(dismissed: false);
+            }
+          });
           _interstitialAd?.show();
         } else {
           _adFailedToShow = true;
@@ -79,16 +89,10 @@ class _EasyInterstitialAdState extends State<EasyInterstitialAd>
             _interstitialAd?.isAdLoading != true)) {
       EasyAds.instance.disposeCachedInterstitialAd(_adKey);
     }
-    if (mounted) {
-      final nav = Navigator.of(context);
-      if (nav.canPop()) {
-        nav.pop();
-      }
-    }
-    if (dismissed) {
-      widget.adDismissed?.call();
-    } else {
-      widget.onFailed?.call();
+    closeFullscreenAdRoute(context);
+    final callback = dismissed ? widget.adDismissed : widget.onFailed;
+    if (callback != null) {
+      Future<void>.delayed(Duration.zero, callback);
     }
   }
 
@@ -128,6 +132,7 @@ class _EasyInterstitialAdState extends State<EasyInterstitialAd>
             }
             break;
           case AdEventType.adShowed:
+            _adShowedReceived = true;
             _timeoutTimer?.cancel();
             widget.onShowed?.call();
             break;
@@ -142,6 +147,7 @@ class _EasyInterstitialAdState extends State<EasyInterstitialAd>
             break;
           case AdEventType.adFailedToShow:
             if (_appLifecycleState != AppLifecycleState.resumed) {
+              _isShowScheduled = false;
               _adFailedToShow = true;
             } else {
               _completeTerminal(dismissed: false);
@@ -174,7 +180,10 @@ class _EasyInterstitialAdState extends State<EasyInterstitialAd>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appLifecycleState = state;
-    if (state == AppLifecycleState.resumed && _adFailedToShow) {
+    if (state == AppLifecycleState.resumed &&
+        _adFailedToShow &&
+        !_terminalHandled &&
+        !_adShowedReceived) {
       _adFailedToShow = false;
       _showAd();
     }

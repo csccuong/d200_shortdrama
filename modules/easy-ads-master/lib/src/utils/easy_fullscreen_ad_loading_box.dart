@@ -21,6 +21,26 @@ bool isMatchingFullscreenAdEvent(
       (currentAdUnitId != null && eventUnitId == currentAdUnitId);
 }
 
+/// Safely removes the route belonging to [context] without accidentally popping
+/// an unrelated overlay (for example, a connectivity dialog) above it.
+void closeFullscreenAdRoute(BuildContext context) {
+  if (!context.mounted) return;
+  final nav = Navigator.of(context);
+  final route = ModalRoute.of(context);
+  if (route != null) {
+    if (!route.isActive) return;
+    if (route.isCurrent) {
+      if (nav.canPop()) {
+        nav.pop();
+      }
+    } else {
+      nav.removeRoute(route);
+    }
+  } else if (nav.canPop()) {
+    nav.pop();
+  }
+}
+
 /// Shared modal loading indicator shown while an interstitial or rewarded ad
 /// is fetched on demand.
 class EasyFullscreenAdLoadingCard extends StatelessWidget {

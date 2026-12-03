@@ -170,6 +170,6 @@ Future<bool> awaitRewardedUnlock(
     );
   } finally {
     dismissGraceTimer?.cancel();
-    await sub.cancel();
+    unawaited(sub.cancel());
   }
 }

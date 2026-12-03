@@ -49,14 +49,24 @@ class EasyAdmobNativeAd extends EasyAdBase {
 
   @override
   Future<void> load() async {
-    if (_isAdLoaded) {
+    if (_isAdLoaded || _isAdLoading) {
+      return;
+    }
+    final sanitizedId = adUnitId.trim();
+    if (sanitizedId.isEmpty || sanitizedId == 'null') {
+      _nativeAd = null;
+      _isAdLoaded = false;
+      _isAdLoading = false;
+      _isAdLoadedFailed = true;
+      onAdFailedToLoad?.call(
+          adNetwork, adUnitType, null, 'Empty or invalid adUnitId');
       return;
     }
 
-    print('load native ad $adUnitId');
+    print('load native ad $sanitizedId');
 
-    _nativeAd = NativeAd(
-      adUnitId: adUnitId,
+    final native = NativeAd(
+      adUnitId: sanitizedId,
       factoryId: _factoryId,
       request: _adRequest,
       listener: NativeAdListener(
@@ -98,8 +108,21 @@ class EasyAdmobNativeAd extends EasyAdBase {
         },
       ),
     );
-    _nativeAd?.load();
+    _nativeAd = native;
     _isAdLoading = true;
+    _isAdLoadedFailed = false;
+    try {
+      await native.load();
+    } catch (e) {
+      if (identical(_nativeAd, native)) {
+        _nativeAd = null;
+      }
+      _isAdLoaded = false;
+      _isAdLoading = false;
+      _isAdLoadedFailed = true;
+      onAdFailedToLoad?.call(adNetwork, adUnitType, native, e.toString());
+      native.dispose();
+    }
   }
 
   @override

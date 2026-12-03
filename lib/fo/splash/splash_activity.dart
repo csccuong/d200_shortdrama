@@ -187,12 +187,18 @@ class _SplashActivityState extends ConsumerState<SplashActivity>
                       ),
                     ),
 
-                    // Separated Splash Banner Ad
+                    // Separated Splash Banner Ad (only mount after MobileAds SDK init)
                     if (showBannerSplash) ...[
                       SizedBox(height: 12.h.clamp(8.0, 14.0)),
-                      EasyBannerAd(
-                        adId: MyAdIdName.bannerSplash.getId,
-                        adIdName: MyAdIdName.bannerSplash,
+                      ValueListenableBuilder<bool>(
+                        valueListenable: EasyAds.instance.initializedListenable,
+                        builder: (context, isReady, _) {
+                          if (!isReady) return const SizedBox.shrink();
+                          return EasyBannerAd(
+                            adId: MyAdIdName.bannerSplash.getId,
+                            adIdName: MyAdIdName.bannerSplash,
+                          );
+                        },
                       ),
                     ],
                     SizedBox(height: 14.h.clamp(8.0, 18.0)),

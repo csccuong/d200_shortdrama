@@ -53,11 +53,23 @@ class EasyAdmobBannerAd extends EasyAdBase {
     EasyAdCallback? onAdLoaded,
     EasyAdFailedCallback? onAdFailedToLoad,
   }) async {
-    if (_isAdLoaded) return;
+    if (_isAdLoaded || _isAdLoading) return;
+    final sanitizedId = adUnitId.trim();
+    if (sanitizedId.isEmpty || sanitizedId == 'null') {
+      _bannerAd = null;
+      _isAdLoaded = false;
+      _isAdLoading = false;
+      _isAdLoadedFailed = true;
+      this.onAdFailedToLoad?.call(
+          adNetwork, adUnitType, null, 'Empty or invalid adUnitId');
+      onAdFailedToLoad?.call(
+          adNetwork, adUnitType, null, 'Empty or invalid adUnitId');
+      return;
+    }
 
-    _bannerAd = BannerAd(
+    final banner = BannerAd(
       size: adSize,
-      adUnitId: adUnitId,
+      adUnitId: sanitizedId,
       listener: BannerAdListener(
         onAdLoaded: (Ad ad) {
           _bannerAd = ad as BannerAd?;
@@ -98,8 +110,22 @@ class EasyAdmobBannerAd extends EasyAdBase {
       ),
       request: _adRequest,
     );
+    _bannerAd = banner;
     _isAdLoading = true;
-    _bannerAd?.load();
+    _isAdLoadedFailed = false;
+    try {
+      await banner.load();
+    } catch (e) {
+      if (identical(_bannerAd, banner)) {
+        _bannerAd = null;
+      }
+      _isAdLoaded = false;
+      _isAdLoading = false;
+      _isAdLoadedFailed = true;
+      this.onAdFailedToLoad?.call(adNetwork, adUnitType, banner, e.toString());
+      onAdFailedToLoad?.call(adNetwork, adUnitType, banner, e.toString());
+      banner.dispose();
+    }
   }
 
   @override

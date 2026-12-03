@@ -348,18 +348,21 @@ class _ShortsFeedScreenState extends ConsumerState<ShortsFeedScreen>
     int startEp, {
     int positionSec = 0,
   }) async {
-    await ref.read(navigationServiceProvider).push(
-          context,
-          DramaPlayerScreen(
-            dramaCard: drama,
-            dramaId: drama.dramaId,
-            initialEpisode: startEp,
-            initialPositionSec: positionSec,
-            sourceScreen: _topTab == 0 ? 'for_you' : 'all_dramas',
-          ),
-        );
-    if (mounted) {
-      setState(() => _isPushedRouteActive = false);
+    try {
+      await ref.read(navigationServiceProvider).push(
+            context,
+            DramaPlayerScreen(
+              dramaCard: drama,
+              dramaId: drama.dramaId,
+              initialEpisode: startEp,
+              initialPositionSec: positionSec,
+              sourceScreen: _topTab == 0 ? 'for_you' : 'all_dramas',
+            ),
+          );
+    } finally {
+      if (mounted) {
+        setState(() => _isPushedRouteActive = false);
+      }
     }
   }
 

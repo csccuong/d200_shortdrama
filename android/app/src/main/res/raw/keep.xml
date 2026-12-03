@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@anim/tt_*,@color/tt_*,@dimen/tt_*,@drawable/tt_*,@id/tt_*,@layout/tt_*,@string/tt_*,@style/tt_*,@drawable/pag_*,@layout/pag_*,@string/pag_*,@style/pag_*,@string/landingpage_*,@string/privacy_*" />

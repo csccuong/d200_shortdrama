@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:easy_ads_flutter/easy_ads_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +17,7 @@ import '../../fo/language/language_activity.dart';
 import '../../models/promo_feedback_models.dart';
 import '../../providers/app_providers.dart';
 import '../../services/api/app_api_service.dart';
+import '../../services/firebase_remote_config_service.dart';
 import '../../widgets/bottom_native_all_ad.dart';
 import '../../widgets/drama_network_image.dart';
 
@@ -27,6 +29,26 @@ class ProfileScreen extends ConsumerWidget {
   static const String _icRateApp = 'assets/icons/ic_rateapp.png';
   static const String _icTerms = 'assets/icons/ic_terms.png';
   static const String _icPolicy = 'assets/icons/ic_policy.png';
+
+  void _openAdInspector(BuildContext context) {
+    if (!AppConstants.isMobilePlatform) {
+      AppToast.show(context, 'Ad Inspector is only available on mobile devices');
+      return;
+    }
+    final releaseAdGuard = suppressAppOpenAdsOnResume(excludeNextResume: true);
+    MobileAds.instance.openAdInspector((error) {
+      releaseAdGuard();
+      if (error != null) {
+        debugPrint('Ad Inspector error (${error.code}): ${error.message}');
+        if (context.mounted) {
+          AppToast.show(
+            context,
+            'Ad Inspector: ${error.message ?? error.code ?? 'error'}',
+          );
+        }
+      }
+    });
+  }
 
   void _copyGuestId(BuildContext context, LocaleState locale, String guestId) {
     Clipboard.setData(ClipboardData(text: guestId));
@@ -475,6 +497,16 @@ class ProfileScreen extends ConsumerWidget {
                         isVip: isVip,
                         vipSubtitle: locale.tr('vip_enjoy_benefits'),
                       ),
+                    ),
+                  ],
+                  if (FirebaseRemoteConfigService.showAdInspector) ...[
+                    SizedBox(height: 12.h),
+                    _ProfileMenuTile(
+                      key: const ValueKey('profile_ad_inspector_tile'),
+                      icon: Icons.ads_click_rounded,
+                      iconColor: AppColors.gold,
+                      title: 'Ad Inspector',
+                      onTap: () => _openAdInspector(context),
                     ),
                   ],
                 ],

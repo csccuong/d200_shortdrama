@@ -9,3 +9,11 @@
 -keep class * extends androidx.startup.Initializer {
     <init>(...);
 }
+
+# Pangle SDK & Google AdMob Pangle Mediation Adapter
+-keep class com.bytedance.sdk.** { *; }
+-keep class com.bytedance.adsdk.** { *; }
+-keep class com.pgl.ssdk.** { *; }
+-keep class com.pgl.sys.ces.* { *; }
+-keep class com.google.ads.mediation.pangle.** { *; }
+-dontwarn com.bytedance.sdk.**

@@ -1,6 +1,7 @@
 import 'package:easy_ads_flutter/easy_ads_flutter.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../ads/const/ad_id.dart';
@@ -12,8 +13,95 @@ class FirebaseHelper {
 
   static bool get isReady => Firebase.apps.isNotEmpty;
 
+  static bool get isCrashlyticsSupported =>
+      !kIsWeb &&
+      !AppConstants.isFlutterTest &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.macOS);
+
   static FirebaseAnalytics? get analyticsOrNull =>
       isReady ? FirebaseAnalytics.instance : null;
+
+  static FirebaseCrashlytics? get crashlyticsOrNull =>
+      isReady && isCrashlyticsSupported ? FirebaseCrashlytics.instance : null;
+
+  /// Configures Crashlytics collection once [Firebase] is initialized.
+  static Future<void> initCrashlytics({bool enabled = true}) async {
+    final crashlytics = crashlyticsOrNull;
+    if (crashlytics == null) return;
+    try {
+      await crashlytics.setCrashlyticsCollectionEnabled(enabled);
+    } catch (e) {
+      debugPrint('FirebaseHelper initCrashlytics error: $e');
+    }
+  }
+
+  /// Forwards Flutter framework errors to Crashlytics when available, falling
+  /// back to [FlutterError.presentError] before Firebase init or in tests.
+  static Future<void> recordFlutterError(
+    FlutterErrorDetails details, {
+    bool fatal = true,
+  }) async {
+    final crashlytics = crashlyticsOrNull;
+    if (crashlytics == null) {
+      FlutterError.presentError(details);
+      return;
+    }
+    try {
+      if (fatal) {
+        await crashlytics.recordFlutterFatalError(details);
+      } else {
+        await crashlytics.recordFlutterError(details);
+      }
+    } catch (e) {
+      FlutterError.presentError(details);
+      debugPrint('FirebaseHelper recordFlutterError error: $e');
+    }
+  }
+
+  /// Records a caught or uncaught Dart/platform error to Crashlytics when ready.
+  static Future<void> recordError(
+    Object error,
+    StackTrace? stack, {
+    dynamic reason,
+    bool fatal = false,
+  }) async {
+    final crashlytics = crashlyticsOrNull;
+    if (crashlytics == null) return;
+    try {
+      await crashlytics.recordError(
+        error,
+        stack,
+        reason: reason,
+        fatal: fatal,
+      );
+    } catch (e) {
+      debugPrint('FirebaseHelper recordError error: $e');
+    }
+  }
+
+  /// Appends a breadcrumb message to the next Crashlytics report.
+  static Future<void> logCrash(String message) async {
+    final crashlytics = crashlyticsOrNull;
+    if (crashlytics == null) return;
+    try {
+      await crashlytics.log(message);
+    } catch (e) {
+      debugPrint('FirebaseHelper logCrash error: $e');
+    }
+  }
+
+  /// Associates a user identifier with subsequent Crashlytics reports.
+  static Future<void> setCrashUserId(String identifier) async {
+    final crashlytics = crashlyticsOrNull;
+    if (crashlytics == null) return;
+    try {
+      await crashlytics.setUserIdentifier(identifier);
+    } catch (e) {
+      debugPrint('FirebaseHelper setCrashUserId error: $e');
+    }
+  }
 
   static const String languageView = 'language_view';
   static const String languageFoView = 'language_fo_view';

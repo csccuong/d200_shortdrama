@@ -370,11 +370,11 @@ class OnboardController extends ChangeNotifier {
 
   Future<void> _finishOnboarding(BuildContext context) async {
     await SharedPreferenceService.setIsNoFirstOpenApp(true);
-    if (AppConstants.isMobilePlatform) {
-      EasyAds.instance.appLifecycleReactor?.setOnSplashScreen(false);
-    }
 
     void navigateToMain() {
+      if (AppConstants.isMobilePlatform) {
+        EasyAds.instance.appLifecycleReactor?.setOnSplashScreen(false);
+      }
       if (!context.mounted) return;
       Navigator.of(context).pushReplacement(
         AppScreenUtils.adaptivePageRoute<void>(

@@ -230,6 +230,8 @@ class EasyAds {
   final EasyLogger _logger = EasyLogger();
   AdSize? adSize;
   bool _initialized = false;
+  final ValueNotifier<bool> initializedListenable = ValueNotifier<bool>(false);
+  bool get isInitialized => _initialized;
 
   /// Initializes the Google Mobile Ads SDK.
   ///
@@ -289,6 +291,7 @@ class EasyAds {
       _defaultLoadingMessage = loadingMessage;
     }
     _initialized = true;
+    initializedListenable.value = true;
   }
 
   /// Initializes App Tracking Transparency (iOS ATT) and Google UMP GDPR Consent Form.
