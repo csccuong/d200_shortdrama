@@ -17,3 +17,8 @@
 -keep class com.pgl.sys.ces.* { *; }
 -keep class com.google.ads.mediation.pangle.** { *; }
 -dontwarn com.bytedance.sdk.**
+
+# Firebase & Crashlytics (prevent R8 from stripping ComponentRegistrar / Crashlytics)
+-keep class com.google.firebase.** { *; }
+-keep class * implements com.google.firebase.components.ComponentRegistrar
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable

@@ -1,0 +1,189 @@
+{
+  "parameterGroups": {
+    "Ads": {
+      "parameters": {
+        "banner_splash": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "inter_splash_high": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "inter_splash": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "native_language_click": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "native_language": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "native_onboarding_1": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "native_onboarding_full_1": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "native_onboarding_full_2": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "native_onboarding_4": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "inter_all": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "inter_onboard": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "native_all": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "native_home": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "native_collap": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "banner_all": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "native_pip": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "native_full": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "reward_all": {
+          "defaultValue": {
+            "value": "true"
+          },
+          "valueType": "BOOLEAN"
+        },
+        "interval_inter_ad": {
+          "defaultValue": {
+            "value": "1"
+          },
+          "valueType": "NUMBER"
+        }
+      }
+    },
+    "Domain & Encrypt": {
+      "parameters": {
+        "rc_api_url_fallback": {
+          "defaultValue": {
+            "value": ""
+          },
+          "description": "Rỗng trả về \"\"; nếu điền domain dự phòng (phân cách dấu ,) CMS tự mã hoá enc_v2:... với AAD = \"rc_api_url_fallback\"",
+          "valueType": "STRING"
+        },
+        "rc_api_url_primary": {
+          "defaultValue": {
+            "value": "https://api.dramota.com"
+          },
+          "description": "Giải mã AES-256-GCM với AAD = \"rc_api_url_primary\"",
+          "valueType": "STRING"
+        },
+        "rc_app_code": {
+          "defaultValue": {
+            "value": "default_app"
+          },
+          "description": "Đọc đầu tiên trước khi dẫn xuất khoá giải mã các key enc_v2: bên dưới.",
+          "valueType": "STRING"
+        },
+        "rc_crypto_salt": {
+          "defaultValue": {
+            "value": "drama_dynamic_salt_2026"
+          },
+          "description": "Chuỗi muối thuần tuý nạp thẳng vào SIGN_V2 & RESP_V2 (đã dọn sạch chuỗi g10_... cũ).",
+          "valueType": "STRING"
+        },
+        "rc_maintenance_enabled": {
+          "defaultValue": {
+            "value": "false"
+          },
+          "description": "\"true\" bật màn hình bảo trì khẩn cấp; \"false\" chạy bình thường.",
+          "valueType": "STRING"
+        },
+        "rc_maintenance_msg": {
+          "defaultValue": {
+            "value": "System maintenance in progress."
+          },
+          "description": "Nội dung hiển thị khi rc_maintenance_enabled == \"true\"",
+          "valueType": "STRING"
+        },
+        "rc_media_cdn": {
+          "defaultValue": {
+            "value": "https://cdn.dramota.com"
+          },
+          "description": "Giải mã AES-256-GCM với AAD = \"rc_media_cdn\".",
+          "valueType": "STRING"
+        },
+        "rc_review_ver": {
+          "defaultValue": {
+            "value": "0"
+          },
+          "description": "Chuyển int.tryParse để so khớp build đang gửi Store xét duyệt.",
+          "valueType": "STRING"
+        },
+        "rc_ssl_pins": {
+          "defaultValue": {
+            "value": ""
+          },
+          "description": "Rỗng trả về \"\"; khi bật ghim chứng chỉ (sha256/...,sha256/...) tự mã hoá enc_v2:... với AAD = \"rc_ssl_pins\"",
+          "valueType": "STRING"
+        }
+      }
+    }
+  }
+}
